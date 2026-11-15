@@ -62,25 +62,20 @@ The [Releases](https://github.com/unpins/mksh/releases) page has standalone bina
 
 ## Build notes
 
-- **Self-contained, nothing to embed.** mksh is the cleanest shell in the
-  catalog: it has its own line editor (no ncurses/terminfo), uses no NLS message
-  catalogs, and has no module or autoloaded-function tree. The upstream static
-  build already links to nothing but itself and reads no files from the Nix
-  store at runtime, so the standalone binary is just the executable plus its
-  embedded man page — no patches required. The sample `mkshrc` that some
+- **Self-contained, nothing to embed.** mksh has its own line editor (no
+  ncurses/terminfo), uses no message catalogs, and has no module or
+  autoloaded-function tree, so the binary is the shell plus its embedded man
+  page; on Linux and macOS it carries no patches. The sample `mkshrc` that some
   distributions ship is a user dotfile, not needed at runtime, and is omitted.
 
-- **Static linking, every target.** Linux is static-musl on every architecture;
-  macOS links only `libSystem` (`otool -L` confirms). Both run with an empty
-  environment and read nothing from `/nix/store`.
-
 - **Windows via Cosmopolitan.** mingw can't host a Korn shell (no `fork`, job
-  control, or POSIX signals), so the Windows binary goes through cosmo. mksh's
-  own `Build.sh` feature-detection works unchanged because a cosmocc-built probe
-  runs natively on the build host, and it ships as a single Windows `.exe`. See
-  `cosmo.nix`.
+  control, or POSIX signals), so the Windows binary goes through cosmo. A
+  command name without an extension finds the `.exe` on `PATH`, as in
+  `cmd.exe`. The stack protector is off in the Windows binary only: the check
+  mksh compiles in reads a location that Windows uses for something else, and
+  the shell would crash at startup.
 
-- **Tests.** mksh's `check.pl` harness isn't wired into the build: it needs
-  category flags plus a writable scratch area and hits `Permission denied`
-  unlinking temp/history files in the Nix build sandbox. The release smoke test
-  exercises the interpreter and a builtin instead.
+- **Tests:** mksh's test suite runs on native builds (0 failures under
+  static-musl) and is skipped on cross targets the build host can't execute.
+  The tests that need a terminal (history, the prompt) are left out, as
+  upstream's `regress:no-ctty` option does.

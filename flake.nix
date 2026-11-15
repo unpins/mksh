@@ -8,18 +8,12 @@
 
   inputs.unpins-lib.url = "github:unpins/nix-lib";
 
-  # mksh (the MirBSD Korn Shell) as a single self-contained static binary.
-  # This is the cleanest shell in the catalog so far: it has its own line
-  # editor (no ncurses/terminfo), uses no NLS catalogs (no catgets), and ships
-  # no autoloaded function/completion tree. stock pkgsStatic.mksh already runs
-  # static with a closure of exactly itself, zero /nix/store strings, and zero
-  # runtime store reads — so the only deltas vs nixpkgs are the standard
-  # man-page embed (done by mkStandaloneFlake) and the Windows/Cosmopolitan
-  # build (see cosmo.nix).
-  #
-  # The sample rc file nixpkgs installs to share/mksh/mkshrc is NOT required at
-  # runtime (mksh has built-in defaults); it is dropped from the standalone
-  # binary, which carries only the executable + embedded man page.
+  # mksh (the MirBSD Korn Shell) as a single self-contained static binary,
+  # built by the engine from stock pkgsStatic.mksh plus its test suite.
+  # mksh has its own line editor and no message catalogs or data tree, so
+  # nothing needs embedding beyond the man page. The sample mkshrc nixpkgs
+  # installs is not needed at runtime and is not shipped. Windows goes through
+  # Cosmopolitan with a patch and a flag (see cosmo.nix).
   #
   # Targets:
   #   - Linux (static-musl, every arch).

@@ -4,7 +4,8 @@
 # cannot provide. The cosmo cross stdenv auto-apelinks $out/bin/* (ELF -> PE32+,
 # rename to <name>.exe) in fixupPhase.
 #
-# One cosmo-specific fix. mksh is security-minded (MirBSD) and its Build.sh
+# Two cosmo-specific changes: the `.exe` lookup patch below, and the stack
+# protector. mksh is security-minded (MirBSD) and its Build.sh
 # probes for and enables `-fstack-protector-strong`. On a normal target that's
 # fine, but the canary it emits is read from `%fs:0x28` (the glibc/musl TLS
 # convention). On Windows %fs holds the TEB, not the stack guard, so that load
