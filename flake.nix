@@ -44,6 +44,16 @@
 
       windowsBuild = import ./cosmo.nix { inherit unpins-lib; };
 
-      build = pkgs: pkgs.pkgsStatic.mksh;
+      build = pkgs: pkgs.pkgsStatic.mksh.overrideAttrs (old: {
+        doCheck = pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform;
+        nativeCheckInputs = (old.nativeCheckInputs or [ ]) ++ [ pkgs.buildPackages.perl ];
+        # Upstream's suite; `regress:no-ctty` skips the tests that need a
+        # controlling terminal, which the build sandbox has none of.
+        checkPhase = ''
+          runHook preCheck
+          HOME=$TMPDIR ./test.sh -v -C regress:no-ctty
+          runHook postCheck
+        '';
+      });
     };
 }
