@@ -30,9 +30,7 @@ cosmoPkgs.mksh.overrideAttrs (oa: {
   # Windows shells and keeping a single on-disk name (no `ls` + `ls.exe` pair).
   # `__COSMOCC__`-guarded, inert on the Linux/macOS static builds. See
   # docs/platforms/cosmocc.md.
-  postPatch = (oa.postPatch or "") + ''
-    patch -p1 < ${./findcmd-exe-lookup.patch}
-  '';
+  patches = (oa.patches or [ ]) ++ [ ./findcmd-exe-lookup.patch ];
 
   env = (oa.env or { }) // {
     NIX_CFLAGS_COMPILE = builtins.concatStringsSep " " [
