@@ -68,9 +68,7 @@ The [Releases](https://github.com/unpins/mksh/releases) page has standalone bina
   page; on Linux and macOS it carries no patches. The sample `mkshrc` that some
   distributions ship is a user dotfile, not needed at runtime, and is omitted.
 
-- **Windows via Cosmopolitan.** mingw can't host a Korn shell (no `fork`, job
-  control, or POSIX signals), so the Windows binary goes through cosmo. A
-  command name without an extension finds the `.exe` on `PATH`, as in
+- **Windows:** a command name without an extension finds the `.exe` on `PATH`, as in
   `cmd.exe`. The stack protector is off in the Windows binary only: the check
   mksh compiles in reads a location that Windows uses for something else, and
   the shell would crash at startup.
